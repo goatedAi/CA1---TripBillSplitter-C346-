@@ -30,7 +30,7 @@ const Home = ({ navigation }) => {
         <View style={styles.itemLeft}>
           <Text style={styles.itemText}>{item.description}</Text>
           <Text style={styles.itemSubText}>
-            Paid by {personName(section.people, item.paidBy)} · {splitText}
+            {item.category} · Paid by {personName(section.people, item.paidBy)} · {splitText}
           </Text>
         </View>
         <Text style={styles.itemAmount}>${item.amount.toFixed(2)}</Text>

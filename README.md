@@ -13,7 +13,7 @@ Built for C346 CA1.
 - **Trips list:** Home shows every trip in a `SectionList`. Each trip is a coloured section with its total, member count and expense count.
 - **Add an expense:** description, amount, who paid, who shares it, and category.
 - **Edit an expense:** every field is pre-filled. **Save** updates the expense, and **Delete** asks *Yes / No* first.
-- **Settle Up (summary):** for one trip, shows the total cost, what each person paid, their share, and whether they get money back or owe.
+- **Settle Up (summary):** for one trip, shows the total cost, spending by category, what each person paid, their share, and whether they get money back or owe.
 
 ### Extra features
 1. **Multiple trips:** add a new trip with a name and colour, and see a live preview of its header.
@@ -21,6 +21,8 @@ Built for C346 CA1.
 3. **Choose who shares each expense:** tap people in or out of each expense. The form shows the live result, e.g. *"Split 2 ways · $45.00 each"*.
 4. **Who pays whom:** Settle Up works out the payments needed to settle the trip, e.g. *"Bob pays Alice $40.00"*.
 5. **Validation and feedback:** alerts catch empty or invalid input (such as an amount of `abc` or `0`), and toasts confirm each action.
+6. **Category on each expense:** every row on Home shows its category, e.g. *"Food · Paid by Bob · split 3 ways"*.
+7. **Spending by category:** Settle Up groups the trip's expenses by category and shows each total and its share of the trip, e.g. *"Accommodations $300.00 · 71%"*.
 
 ---
 
@@ -32,7 +34,7 @@ Built for C346 CA1.
 | Add Trip | `AddTrip.js` | Creates a new trip with a name and colour |
 | Add Expense | `Add.js` | Adds an expense to a trip |
 | Edit Expense | `Edit.js` | Edits or deletes an expense |
-| Settle Up | `Summary.js` | Shows balances and who pays whom for a trip |
+| Settle Up | `Summary.js` | Shows spending by category, balances, and who pays whom for a trip |
 | Members | `Members.js` | Adds and removes people in a trip |
 
 ---
@@ -77,6 +79,8 @@ For each person in the trip:
 
 The balances add up to 0 (155 − 40 − 115), which shows the maths is correct.
 **Result:** Bob pays Alice $40.00, and Cara pays Alice $115.00.
+
+**Spending by category:** Accommodations $300.00 (71%), Food $90.00 (21%) and Transport $30.00 (7%). Each percentage is rounded to a whole number, so they can add up to 99% or 101%.
 
 ---
 

@@ -16,6 +16,34 @@ const Summary = ({ route }) => {
     total = total + trip.data[i].amount;
   }
 
+  let categories = [];
+  for (let i = 0; i < trip.data.length; i++) {
+    let expense = trip.data[i];
+    let found = false;
+    for (let c = 0; c < categories.length; c++) {
+      if (categories[c].name === expense.category) {
+        categories[c].total = categories[c].total + expense.amount;
+        found = true;
+      }
+    }
+    if (found === false) {
+      categories.push({ name: expense.category, total: expense.amount });
+    }
+  }
+
+  let categoryRows = [];
+  for (let c = 0; c < categories.length; c++) {
+    let percent = (categories[c].total / total) * 100;
+    categoryRows.push(
+      <View key={categories[c].name} style={styles.categoryRow}>
+        <Text style={styles.categoryName}>{categories[c].name}</Text>
+        <Text style={styles.categoryAmount}>
+          ${categories[c].total.toFixed(2)} · {percent.toFixed(0)}%
+        </Text>
+      </View>
+    );
+  }
+
   let balances = [];
   for (let p = 0; p < trip.people.length; p++) {
     let person = trip.people[p];
@@ -140,6 +168,9 @@ const Summary = ({ route }) => {
         </Text>
       </View>
 
+      <Text style={styles.heading}>Spending by category</Text>
+      <View style={styles.categoryCard}>{categoryRows}</View>
+
       <Text style={styles.heading}>Balances</Text>
       <FlatList data={balances} renderItem={renderBalance} contentContainerStyle={styles.list} />
 
@@ -188,6 +219,30 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingBottom: 12,
+  },
+  categoryCard: {
+    backgroundColor: 'white',
+    borderRadius: 14,
+    marginTop: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    boxShadow: '0 4px 14px rgba(28, 35, 51, 0.08)',
+  },
+  categoryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 6,
+  },
+  categoryName: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#1C2333',
+  },
+  categoryAmount: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1C2333',
   },
   row: {
     flexDirection: 'row',
