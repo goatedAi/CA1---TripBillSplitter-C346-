@@ -1,6 +1,6 @@
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Button, SectionList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Button, SectionList, StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import { trips, personName } from './Data.js';
 
 const Home = ({ navigation }) => {
@@ -44,34 +44,47 @@ const Home = ({ navigation }) => {
       emptyText = <Text style={styles.headerEmpty}>No expenses yet. Tap + Expense to start.</Text>;
     }
 
-    return (
-      <View style={[styles.header, { backgroundColor: section.bgcolor }]}>
-        <View style={styles.headerTop}>
-          <Text style={styles.headerText}>{section.title}</Text>
-          <Text style={styles.headerTotal}>${tripTotal(section.data).toFixed(2)}</Text>
+    let photo = null;
+    if (section.image !== null) {
+      photo = (
+        <View style={styles.photoBox}>
+          <Image source={section.image} style={styles.photo} resizeMode="cover" />
+          <View style={styles.photoShade} />
         </View>
-        <Text style={styles.headerCount}>
-          {section.people.length} members · {section.data.length} expenses
-        </Text>
+      );
+    }
 
-        <View style={styles.headerButtonRow}>
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={() => navigation.navigate('Add', { tripKey: section.key })}>
-            <Text style={styles.headerButtonText}>+ Expense</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={() => navigation.navigate('Members', { tripKey: section.key })}>
-            <Text style={styles.headerButtonText}>Members</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={() => navigation.navigate('Summary', { tripKey: section.key })}>
-            <Text style={styles.headerButtonText}>Settle Up</Text>
-          </TouchableOpacity>
+    return (
+      <View style={styles.headerShadow}>
+        <View style={[styles.header, { backgroundColor: section.bgcolor }]}>
+          {photo}
+          <View style={styles.headerTop}>
+            <Text style={styles.headerText}>{section.title}</Text>
+            <Text style={styles.headerTotal}>${tripTotal(section.data).toFixed(2)}</Text>
+          </View>
+          <Text style={styles.headerCount}>
+            {section.people.length} members · {section.data.length} expenses
+          </Text>
+
+          <View style={styles.headerButtonRow}>
+            <TouchableOpacity
+              style={styles.headerButton}
+              onPress={() => navigation.navigate('Add', { tripKey: section.key })}>
+              <Text style={styles.headerButtonText}>+ Expense</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.headerButton}
+              onPress={() => navigation.navigate('Members', { tripKey: section.key })}>
+              <Text style={styles.headerButtonText}>Members</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.headerButton}
+              onPress={() => navigation.navigate('Summary', { tripKey: section.key })}>
+              <Text style={styles.headerButtonText}>Settle Up</Text>
+            </TouchableOpacity>
+          </View>
+          {emptyText}
         </View>
-        {emptyText}
       </View>
     );
   };
@@ -115,11 +128,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 40,
   },
-  header: {
-    padding: 18,
+  headerShadow: {
     marginTop: 20,
     borderRadius: 18,
     boxShadow: '0 6px 16px rgba(28, 35, 51, 0.18)',
+  },
+  header: {
+    padding: 18,
+    borderRadius: 18,
+    overflow: 'hidden',
+  },
+  photoBox: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  photo: {
+    width: '100%',
+    height: '100%',
+  },
+  photoShade: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
   },
   headerTop: {
     flexDirection: 'row',

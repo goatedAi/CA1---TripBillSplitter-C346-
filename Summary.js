@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { View, Text, FlatList, StyleSheet, Image } from 'react-native';
 import { trips } from './Data.js';
 
 const Summary = ({ route }) => {
@@ -140,11 +140,24 @@ const Summary = ({ route }) => {
     );
   };
 
+  let photo = null;
+  if (trip.image !== null) {
+    photo = (
+      <View style={styles.photoBox}>
+        <Image source={trip.image} style={styles.photo} resizeMode="cover" />
+        <View style={styles.photoShade} />
+      </View>
+    );
+  }
+
   if (total === 0) {
     return (
       <View style={styles.container}>
-        <View style={[styles.topCard, { backgroundColor: trip.bgcolor }]}>
-          <Text style={styles.topTitle}>{trip.title}</Text>
+        <View style={styles.topShadow}>
+          <View style={[styles.topCard, { backgroundColor: trip.bgcolor }]}>
+            {photo}
+            <Text style={styles.topTitle}>{trip.title}</Text>
+          </View>
         </View>
         <Text style={styles.emptyText}>No expenses yet. Add one to see who owes whom.</Text>
       </View>
@@ -160,12 +173,15 @@ const Summary = ({ route }) => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.topCard, { backgroundColor: trip.bgcolor }]}>
-        <Text style={styles.topTitle}>{trip.title}</Text>
-        <Text style={styles.topTotal}>Total trip cost: ${total.toFixed(2)}</Text>
-        <Text style={styles.topCount}>
-          {trip.people.length} members · {trip.data.length} expenses
-        </Text>
+      <View style={styles.topShadow}>
+        <View style={[styles.topCard, { backgroundColor: trip.bgcolor }]}>
+          {photo}
+          <Text style={styles.topTitle}>{trip.title}</Text>
+          <Text style={styles.topTotal}>Total trip cost: ${total.toFixed(2)}</Text>
+          <Text style={styles.topCount}>
+            {trip.people.length} members · {trip.data.length} expenses
+          </Text>
+        </View>
       </View>
 
       <Text style={styles.heading}>Spending by category</Text>
@@ -186,10 +202,33 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#F3F4F8',
   },
+  topShadow: {
+    borderRadius: 18,
+    boxShadow: '0 6px 16px rgba(28, 35, 51, 0.18)',
+  },
   topCard: {
     padding: 18,
     borderRadius: 18,
-    boxShadow: '0 6px 16px rgba(28, 35, 51, 0.18)',
+    overflow: 'hidden',
+  },
+  photoBox: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  photo: {
+    width: '100%',
+    height: '100%',
+  },
+  photoShade: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
   },
   topTitle: {
     fontSize: 22,

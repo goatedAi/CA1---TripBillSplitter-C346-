@@ -1,8 +1,22 @@
+const countries = [
+  { key: 'Japan', image: require('./assets/countries/japan.jpg') },
+  { key: 'Thailand', image: require('./assets/countries/thailand.jpg') },
+  { key: 'South Korea', image: require('./assets/countries/south-korea.jpg') },
+  { key: 'Malaysia', image: require('./assets/countries/malaysia.jpg') },
+  { key: 'Indonesia', image: require('./assets/countries/indonesia.jpg') },
+  { key: 'Taiwan', image: require('./assets/countries/taiwan.jpg') },
+  { key: 'Vietnam', image: require('./assets/countries/vietnam.jpg') },
+  { key: 'China', image: require('./assets/countries/china.jpg') },
+  { key: 'Australia', image: require('./assets/countries/australia.jpg') },
+  { key: 'Hong Kong', image: require('./assets/countries/hong-kong.jpg') },
+];
+
 const trips = [
   {
     key: 't1',
-    title: 'Bangkok Trip',
+    title: 'Thailand Trip',
     bgcolor: '#2F80D1',
+    image: require('./assets/countries/thailand.jpg'),
     people: [
       { key: 'p1', name: 'Alice' },
       { key: 'p2', name: 'Bob' },
@@ -38,8 +52,9 @@ const trips = [
 
   {
     key: 't2',
-    title: 'Tokyo Trip',
+    title: 'Japan Trip',
     bgcolor: '#E8501E',
+    image: require('./assets/countries/japan.jpg'),
     people: [
       { key: 'p4', name: 'Dan' },
       { key: 'p5', name: 'Eve' },
@@ -75,4 +90,4 @@ const personName = (people, key) => {
   return 'Unknown';
 };
 
-export { trips, personName };
+export { trips, personName, countries };

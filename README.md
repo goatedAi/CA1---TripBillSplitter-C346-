@@ -9,20 +9,15 @@ Built for C346 CA1.
 
 ## Features
 
-### Core
-- **Trips list:** Home shows every trip in a `SectionList`. Each trip is a coloured section with its total, member count and expense count.
-- **Add an expense:** description, amount, who paid, who shares it, and category.
-- **Edit an expense:** every field is pre-filled. **Save** updates the expense, and **Delete** asks *Yes / No* first.
-- **Settle Up (summary):** for one trip, shows the total cost, spending by category, what each person paid, their share, and whether they get money back or owe.
+### 1. Connected trip data
 
-### Extra features
-1. **Multiple trips:** add a new trip with a name and colour, and see a live preview of its header.
-2. **Manage members:** add and remove people for each trip. You can't remove someone who paid for or shares an expense, because that would break the maths.
-3. **Choose who shares each expense:** tap people in or out of each expense. The form shows the live result, e.g. *"Split 2 ways · $45.00 each"*.
-4. **Who pays whom:** Settle Up works out the payments needed to settle the trip, e.g. *"Bob pays Alice $40.00"*.
-5. **Validation and feedback:** alerts catch empty or invalid input (such as an amount of `abc` or `0`), and toasts confirm each action.
-6. **Category on each expense:** every row on Home shows its category, e.g. *"Food · Paid by Bob · split 3 ways"*.
-7. **Spending by category:** Settle Up groups the trip's expenses by category and shows each total and its share of the trip, e.g. *"Accommodations $300.00 · 71%"*.
+Trips, members and expenses are stored as three connected data sets rather than one flat list. Every **trip** holds its own **members** and **expenses**, and every expense points back to the members involved using their key: `paidBy` records who paid, and `splitAmong` records who shares the cost.
+
+These connections are what make the app work. Each trip's costs stay separate, an expense can be split among just some of the group, and **Settle Up** follows the links to work out each member's balance and who pays whom. The links are also protected, so a member can't be removed while an expense still points to them.
+
+### 2. Country photo backgrounds
+
+When adding a trip, you choose its country from a dropdown of 10 destinations popular with Singapore travellers, or choose **Others** and type the name. The app matches the country to a photo in `assets/countries/`, and that photo becomes the background of the trip's header on Home and on Settle Up. If there's no photo for the country, the trip uses the plain colour you pick instead. A live preview shows the result before the trip is added.
 
 ---
 
@@ -31,7 +26,7 @@ Built for C346 CA1.
 | Screen | File | What it does |
 |---|---|---|
 | Home | `Home.js` | Lists all trips and their expenses. Each trip header has **+ Expense**, **Members** and **Settle Up** buttons |
-| Add Trip | `AddTrip.js` | Creates a new trip with a name and colour |
+| Add Trip | `AddTrip.js` | Creates a new trip from a country dropdown (or **Others** to type one) and a colour, with a live preview of the photo or colour |
 | Add Expense | `Add.js` | Adds an expense to a trip |
 | Edit Expense | `Edit.js` | Edits or deletes an expense |
 | Settle Up | `Summary.js` | Shows spending by category, balances, and who pays whom for a trip |
@@ -63,7 +58,7 @@ For each person in the trip:
 
 **Who pays whom:** people who owe are matched with people who get money back. Each payment is the smaller of the two amounts, and the loop moves on as each person is settled.
 
-### Worked example (the demo data, Bangkok Trip)
+### Worked example (the demo data, Thailand Trip)
 
 | Expense | Amount | Paid by | Shared by |
 |---|---|---|---|
@@ -89,22 +84,29 @@ The balances add up to 0 (155 − 40 − 115), which shows the maths is correct.
 ```
 App.js          Shows <Navigation />
 Navigation.js   Stack navigator with all 6 screens and the header style
-Data.js         Shared trips array, plus the personName() helper
+Data.js         Shared trips and countries arrays, plus the personName() helper
 Home.js         Trips SectionList
 AddTrip.js      Add a trip
 Add.js          Add an expense
 Edit.js         Edit or delete an expense
 Summary.js      Settle Up
 Members.js      Manage members
+assets/countries/   One photo per country, e.g. japan.jpg
 ```
 
 ### Data format (`Data.js`)
 
 ```js
+const countries = [
+  { key: 'Japan', image: require('./assets/countries/japan.jpg') },
+  ...
+];
+
 {
   key: 't1',
-  title: 'Bangkok Trip',
+  title: 'Thailand Trip',
   bgcolor: '#2F80D1',
+  image: require('./assets/countries/thailand.jpg'),
   people: [ { key: 'p1', name: 'Alice' }, ... ],
   data: [
     {
@@ -122,14 +124,16 @@ Members.js      Manage members
 
 Expenses store people by their **key**, such as `'p1'`, not by name. Every screen imports the same `trips` array and changes it directly. Each screen finds the trip it needs from the `tripKey` route parameter.
 
+A trip's `image` is either a country photo or `null`. Photos are loaded with `require`, so every photo listed in `countries` must exist in `assets/countries/` for the app to build.
+
 ---
 
 ## Built with
 
 - **Expo** (SDK 58) and **React Native**
 - **React Navigation:** `@react-navigation/native` and `@react-navigation/native-stack`
-- **`@react-native-picker/picker`** for the *Paid by*, *Category* and *Colour* dropdowns
-- React Native components: `View`, `Text`, `TextInput`, `Button`, `TouchableOpacity`, `ScrollView`, `FlatList`, `SectionList`, `Alert`, `ToastAndroid`, `StyleSheet`
+- **`@react-native-picker/picker`** for the *Country*, *Colour*, *Paid by* and *Category* dropdowns
+- React Native components: `View`, `Text`, `TextInput`, `Button`, `TouchableOpacity`, `ScrollView`, `FlatList`, `SectionList`, `Image`, `Alert`, `ToastAndroid`, `StyleSheet`
 - `useState` for the form inputs
 
 ---
@@ -139,3 +143,23 @@ Expenses store people by their **key**, such as `'p1'`, not by name. Every scree
 - **Data is not saved.** Trips and expenses are kept in memory, so closing the app resets them to the demo data.
 - **Use "Done" to leave the Members screen.** Done refreshes Home's member count. The back arrow is hidden on that screen for this reason.
 - **Toasts are Android only.** `ToastAndroid` messages don't appear on iOS.
+- **Photos match the country name exactly.** A country typed under **Others** only gets a photo if it is spelled exactly like one in the list, e.g. `Japan`, not `japan`.
+
+---
+
+## Photo credits
+
+The country photos are from [Wikimedia Commons](https://commons.wikimedia.org/) and are used under the licences below. Each photo was resized to 1000 pixels wide.
+
+| Country | Photo | Author | Licence |
+|---|---|---|---|
+| Japan | [Mount Fuji from Ōwakudani](https://commons.wikimedia.org/wiki/File:View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg) | Suicasmo | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Thailand | [Wat Arun](https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg) | Mastertongapollo | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| South Korea | [Gwanghwamun and Gyeongbokgung](https://commons.wikimedia.org/wiki/File:%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg) | 서울관광 아카이브 (Seoul Tourism Archive) | [KOGL Type 1](https://www.kogl.or.kr/info/licenseTypeEn.do) |
+| Malaysia | [Petronas Towers](https://commons.wikimedia.org/wiki/File:2016_Kuala_Lumpur,_Petronas_Towers_(27).jpg) | Marcin Konsek | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Indonesia | [Borobudur](https://commons.wikimedia.org/wiki/File:Pradaksina.jpg) | Heri nugroho | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Taiwan | [Taipei 101](https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-101-Tower-01.jpg) | CEphoto, Uwe Aranas | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Vietnam | [Ha Long Bay](https://commons.wikimedia.org/wiki/File:View_of_sea_from_Titov_Island,_Ha_Long_Bay,_Vietnam,_20240128_1337_3732.jpg) | Jakub Hałun | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| China | [Great Wall of China](https://commons.wikimedia.org/wiki/File:Great_Wall_of_China_July_2006.JPG) | Velatrix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Australia | [Sydney Opera House](https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_-_Dec_2008.jpg) | Diliff | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Hong Kong | [Victoria Harbour](https://commons.wikimedia.org/wiki/File:International_Commerce_Centre_on_Victoria_Harbour.jpg) | Wilfredor | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
