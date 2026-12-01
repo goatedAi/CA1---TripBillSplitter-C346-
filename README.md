@@ -19,13 +19,17 @@ These connections are what make the app work. Each trip's costs stay separate, a
 
 When adding a trip, you choose its country from a dropdown of 10 destinations popular with Singapore travellers, or choose **Others** and type the name. The app matches the country to a photo in `assets/countries/`, and that photo becomes the background of the trip's header on Home and on Settle Up. If there's no photo for the country, the trip uses the plain colour you pick instead. A live preview shows the result before the trip is added.
 
+### 3. Trip search bar
+
+A search bar at the top of Home lets you find a trip quickly instead of scrolling through a long list. As you type, Home only shows the trips whose name contains the search text, e.g. typing `japan` shows *Japan Trip*. The search ignores capital letters and extra spaces, and shows *No trips match…* when nothing is found. Clearing the search bar shows every trip again.
+
 ---
 
 ## Screens
 
 | Screen | File | What it does |
 |---|---|---|
-| Home | `Home.js` | Lists all trips and their expenses. Each trip header has **+ Expense**, **Members** and **Settle Up** buttons |
+| Home | `Home.js` | Lists all trips and their expenses, with a search bar to find a trip by name. Each trip header has **+ Expense**, **Members** and **Settle Up** buttons |
 | Add Trip | `AddTrip.js` | Creates a new trip from a country dropdown (or **Others** to type one) and a colour, with a live preview of the photo or colour |
 | Add Expense | `Add.js` | Adds an expense to a trip |
 | Edit Expense | `Edit.js` | Edits or deletes an expense |
@@ -85,7 +89,7 @@ The balances add up to 0 (155 − 40 − 115), which shows the maths is correct.
 App.js          Shows <Navigation />
 Navigation.js   Stack navigator with all 6 screens and the header style
 Data.js         Shared trips and countries arrays, plus the personName() helper
-Home.js         Trips SectionList
+Home.js         Trips SectionList and search bar
 AddTrip.js      Add a trip
 Add.js          Add an expense
 Edit.js         Edit or delete an expense

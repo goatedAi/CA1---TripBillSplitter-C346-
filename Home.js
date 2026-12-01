@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Button, SectionList, StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
+import { Button, SectionList, StyleSheet, Text, TouchableOpacity, View, Image, TextInput } from 'react-native';
 import { trips, personName } from './Data.js';
 
 const Home = ({ navigation }) => {
+  const [search, setSearch] = useState('');
+
   const tripTotal = (expenses) => {
     let total = 0;
     for (let i = 0; i < expenses.length; i++) {
@@ -89,9 +91,19 @@ const Home = ({ navigation }) => {
     );
   };
 
+  let searchText = search.trim().toLowerCase();
+  let shownTrips = [];
+  for (let i = 0; i < trips.length; i++) {
+    if (trips[i].title.toLowerCase().includes(searchText)) {
+      shownTrips.push(trips[i]);
+    }
+  }
+
   let noTripsText = null;
   if (trips.length === 0) {
     noTripsText = <Text style={styles.emptyText}>No trips yet. Tap Add Trip to start.</Text>;
+  } else if (shownTrips.length === 0) {
+    noTripsText = <Text style={styles.emptyText}>No trips match "{search}".</Text>;
   }
 
   return (
@@ -100,9 +112,15 @@ const Home = ({ navigation }) => {
       <View style={styles.addButton}>
         <Button title="Add Trip" color="#1C2333" onPress={() => navigation.navigate('AddTrip')} />
       </View>
+      <TextInput
+        style={styles.searchBar}
+        placeholder="Search trips, e.g. Japan"
+        value={search}
+        onChangeText={(text) => setSearch(text)}
+      />
       {noTripsText}
       <SectionList
-        sections={trips}
+        sections={shownTrips}
         renderItem={renderItem}
         renderSectionHeader={renderSectionHeader}
         contentContainerStyle={styles.list}
@@ -123,6 +141,18 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     borderRadius: 10,
     overflow: 'hidden',
+  },
+  searchBar: {
+    marginHorizontal: 16,
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: '#E3E6EE',
+    backgroundColor: 'white',
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 16,
+    color: '#1C2333',
   },
   list: {
     paddingHorizontal: 16,
